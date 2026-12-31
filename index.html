@@ -113,6 +113,17 @@
   @keyframes spDrift{from{transform:scale(.8);opacity:.3}to{transform:scale(1.08);opacity:1}}
   @keyframes spLift{to{transform:translateY(-108%);border-radius:0 0 50% 50% / 0 0 14% 14%}}
   @keyframes spFade{to{opacity:0;visibility:hidden}}
+
+  .dual-shift-track{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:3px 1px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .dual-shift-panel{flex:0 0 min(78%,240px);min-width:190px;scroll-snap-align:start;border:1px solid #dbe4ef;border-radius:14px;background:#f8fafc;padding:10px}
+  .dual-shift-track::-webkit-scrollbar{height:5px}
+  .dual-shift-track::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+  .dash-line-edit{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:900;white-space:nowrap}
+  #dashboardLineEditor{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.62);backdrop-filter:blur(5px)}
+  #dashboardLineEditor.is-open{display:flex}
+  #dashboardLineEditor .editor-sheet{width:min(100%,620px);max-height:min(90vh,850px);overflow:auto;background:#f8fafc;border-radius:22px;box-shadow:0 24px 80px rgba(15,23,42,.35);padding:14px}
+  #dashboardLineEditor #lineInfoForm{display:flex!important}
+  @media(max-width:480px){.dual-shift-panel{flex-basis:82%;min-width:205px}#dashboardLineEditor{padding:7px}#dashboardLineEditor .editor-sheet{max-height:94vh;border-radius:18px;padding:10px}}
   @media (prefers-reduced-motion:reduce){
     #splash{animation:spFade .4s ease 1.2s forwards}
     #splash *{animation:none !important}
@@ -1018,6 +1029,86 @@
       let selectedInputHour = null;
       let saveTimer = null;
       let toastTimer = null;
+
+      let dashboardEditorHome = null;
+      let dashboardEditorMarker = null;
+      let dashboardEditorOpen = false;
+
+      function ensureDashboardEditorHome() {
+        const form = $('lineInfoForm');
+        if (form && !dashboardEditorMarker) {
+          dashboardEditorMarker = document.createComment('lineInfoForm-home');
+          form.parentNode.insertBefore(dashboardEditorMarker, form);
+          dashboardEditorHome = form.parentNode;
+        }
+      }
+
+      function closeDashboardLineEditor() {
+        const modal = $('dashboardLineEditor');
+        const form = $('lineInfoForm');
+        if (!modal || !dashboardEditorOpen) return;
+        isEditingLineInfo = false;
+        if (form && dashboardEditorMarker?.parentNode) {
+          dashboardEditorMarker.parentNode.insertBefore(form, dashboardEditorMarker.nextSibling);
+        }
+        dashboardEditorOpen = false;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        renderOperatorHub();
+        renderDashboard();
+      }
+
+      function openDashboardLineEditor(groupName) {
+        if (!currentUser || !canManage()) {
+          showToast('Login dengan akun yang memiliki hak edit untuk mengubah Line Information.');
+          return;
+        }
+        const rec = getActiveRecord();
+        const candidates = rec.lines.filter(l => {
+          const info = getLineBaseInfo(l.name);
+          return l.name === groupName || (info.type === 'dual' && info.base === groupName);
+        }).filter(l => canEdit(l.name));
+        if (!candidates.length) {
+          showToast('Akun Anda tidak memiliki akses edit untuk line ini.');
+          return;
+        }
+
+        ensureDashboardEditorHome();
+        activeLineName = candidates[0].name;
+        isEditingLineInfo = false;
+        renderOperatorHub();
+
+        const form = $('lineInfoForm');
+        const mount = $('dashboardLineEditorMount');
+        if (!form || !mount) {
+          showToast('Form Line Information tidak ditemukan.');
+          return;
+        }
+        mount.appendChild(form);
+        const tabs = $('dashboardLineEditorTabs');
+        tabs.innerHTML = candidates.length > 1 ? candidates.map(l => {
+          const info = getLineBaseInfo(l.name);
+          const label = info.part ? `LINE ${info.part}` : l.name;
+          return `<button type="button" data-editor-line="${esc(l.name)}" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold border ${l.name === activeLineName ? 'bg-[#0c2d57] text-white border-[#0c2d57]' : 'bg-white text-slate-600 border-slate-200'}">${esc(label)}</button>`;
+        }).join('') : '';
+        tabs.querySelectorAll('[data-editor-line]').forEach(btn => btn.addEventListener('click', () => {
+          activeLineName = btn.dataset.editorLine;
+          isEditingLineInfo = false;
+          renderOperatorHub();
+          tabs.querySelectorAll('[data-editor-line]').forEach(b => {
+            const active = b.dataset.editorLine === activeLineName;
+            b.className = `px-3 py-1.5 rounded-full text-[11px] font-extrabold border ${active ? 'bg-[#0c2d57] text-white border-[#0c2d57]' : 'bg-white text-slate-600 border-slate-200'}`;
+          });
+        }));
+        $('dashboardLineEditorSubtitle').textContent = `${groupName} · Pilih Shift A/B bila tersedia`;
+        $('dashboardLineEditor').classList.add('is-open');
+        $('dashboardLineEditor').setAttribute('aria-hidden', 'false');
+        dashboardEditorOpen = true;
+        isEditingLineInfo = true;
+        renderOperatorHub();
+        $('editBuyer')?.focus();
+      }
+
 
       // Tandai satu HR yang memuat istirahat (atau HR pertama sesudahnya bila istirahat tepat di pergantian jam)
       function breakTag(hrNum, line) {
@@ -1950,7 +2041,23 @@
                 <line x1="40" y1="${chartH - 25}" x2="${svgW - 10}" y2="${chartH - 25}" stroke="#64748b" stroke-width="1.5"/>
                 ${svgBars}
               </svg>
-            </body></html>`;
+            
+  <!-- Dashboard Line Information Editor: reuses the existing secured Line Information form -->
+  <div id="dashboardLineEditor" aria-hidden="true">
+    <div class="editor-sheet">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-sm font-black uppercase tracking-wider text-[#0c2d57]">Edit Line Information</h3>
+          <p id="dashboardLineEditorSubtitle" class="text-[11px] font-semibold text-slate-500">Perbarui informasi line dari Main Dashboard</p>
+        </div>
+        <button id="btnCloseDashboardLineEditor" type="button" class="w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-black" aria-label="Tutup">✕</button>
+      </div>
+      <div id="dashboardLineEditorTabs" class="flex flex-wrap gap-2 mb-3"></div>
+      <div id="dashboardLineEditorMount"></div>
+    </div>
+  </div>
+
+</body></html>`;
 
           const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
           const url = URL.createObjectURL(blob);
@@ -2740,21 +2847,37 @@
               : `<p class="text-[11px] font-bold text-slate-500 truncate">${esc(primaryBuyer)} &middot; ${esc(primaryStyle)}</p>`;
 
             const dualRowsHtml = isDualGroup
-              ? `<div class="flex flex-col gap-1">
-                  ${groupLines.map(gl => {
-                    const partLabel = getLineBaseInfo(gl.name).part || gl.name;
-                    const pm = calcLineMetrics(gl, activeHr);
-                    const st = lineStatus(pm.actual, goalOf(gl), pm.variance);
-                    const rangeTxt = `Shift ${gl.shift === 'siang' ? 'Siang' : 'Pagi'} · ${fmt(pm.actual)}/${fmt(goalOf(gl))} PCS`;
-                    return `<div class="flex items-start justify-between gap-2 text-[10px]">
-                      <p class="font-bold text-slate-500 truncate min-w-0"><span class="text-[#0c2d57] font-extrabold">${esc(partLabel)}</span></p>
-                      <div class="text-right shrink-0 leading-tight">
-                        <div class="font-bold tabular-nums text-slate-600 whitespace-nowrap">MP:${gl.mp} &middot; SMV:${gl.smv}</div>
-                        <div class="text-[9px] font-extrabold tabular-nums text-[#0c2d57]">${rangeTxt}</div>
-                        <span class="inline-block px-1.5 rounded-full text-[9px] font-extrabold uppercase ${st.cls}">${st.text}</span>
-                      </div>
-                    </div>`;
-                  }).join('')}
+              ? `<div class="flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[9px] font-black uppercase tracking-wider text-slate-500">Shift A / B</span>
+                    <span class="text-[9px] font-bold text-slate-400">Geser ↔ untuk melihat shift</span>
+                  </div>
+                  <div class="dual-shift-track" aria-label="Geser horizontal untuk melihat Shift A dan B">
+                    ${groupLines.map(gl => {
+                      const partLabel = getLineBaseInfo(gl.name).part || gl.name;
+                      const pm = calcLineMetrics(gl, activeHr);
+                      const st = lineStatus(pm.actual, goalOf(gl), pm.variance);
+                      const shiftLabel = gl.shift === 'siang' ? 'Shift Siang' : 'Shift Pagi';
+                      const lineEff = pm.availableMins > 0 ? Math.min(150, Math.round((pm.producedMins / pm.availableMins) * 10000) / 100) : 0;
+                      return `<div class="dual-shift-panel">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          <strong class="text-sm font-black text-[#0c2d57]">${esc(partLabel)}</strong>
+                          <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${st.cls}">${st.text}</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-500">${shiftLabel}</div>
+                        <div class="flex items-end justify-between gap-2 mt-1">
+                          <div><strong class="text-2xl font-black text-slate-800 tabular-nums">${fmt(pm.actual)}</strong><span class="text-[10px] font-bold text-slate-500"> / ${fmt(goalOf(gl))} pcs</span></div>
+                          <span class="text-xs font-black text-[#0c2d57]">${goalOf(gl) > 0 ? Math.round(pm.actual / goalOf(gl) * 100) : 0}%</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden mt-2"><div class="h-full rounded-full" style="width:${goalOf(gl) > 0 ? Math.min(100, pm.actual / goalOf(gl) * 100) : 0}%;background:${st.color || '#0c2d57'}"></div></div>
+                        <div class="grid grid-cols-3 gap-1 mt-2 text-[9px]">
+                          <div><span class="block text-slate-400 font-bold">MP</span><b class="text-slate-700">${fmt(gl.mp)}</b></div>
+                          <div><span class="block text-slate-400 font-bold">SMV</span><b class="text-slate-700">${fmt(gl.smv)}</b></div>
+                          <div><span class="block text-slate-400 font-bold">EFF</span><b class="text-slate-700">${formatEff(lineEff)}</b></div>
+                        </div>
+                      </div>`;
+                    }).join('')}
+                  </div>
                 </div>`
               : '';
 
@@ -2781,7 +2904,10 @@
               <article data-line-card="${esc(groupName)}" class="lc glass-card ${level[0]} ${level[0] === 's0' ? 'crit' : ''}">
                 <div class="lc-h flex justify-between items-start gap-2">
                   <div class="min-w-0"><h3 class="text-xl font-black">${esc(groupName)}</h3><p class="text-[11px] font-extrabold truncate">${esc([primaryBuyer, primaryStyle].map(v => String(v).replace(/(^|[\/·]\s*)-(?=\s*($|[\/·]))/g, '$1').trim()).filter(Boolean).join(' · '))}</p></div>
-                  <span class="px-2.5 py-1 rounded-full bg-white text-[10px] font-extrabold uppercase" style="color:var(--c)">${level[1]}</span>
+                  <div class="flex flex-col items-end gap-1.5 shrink-0">
+                    <span class="px-2.5 py-1 rounded-full bg-white text-[10px] font-extrabold uppercase" style="color:var(--c)">${level[1]}</span>
+                    ${currentUser && canManage() && groupLines.some(gl => canEdit(gl.name)) ? `<button type="button" class="dash-line-edit" data-line-edit="${esc(groupName)}" aria-label="Edit informasi ${esc(groupName)}">✎ Edit</button>` : ''}
+                  </div>
                 </div>
                 <div class="p-3 flex flex-col gap-2.5">
                   <div class="flex items-center justify-between gap-2">${photoOf(main, 82)}
@@ -3897,6 +4023,23 @@
         renderOperatorHub();
       }
 
+
+      document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-line-edit]');
+        if (editBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDashboardLineEditor(editBtn.dataset.lineEdit);
+        }
+      });
+      $('btnCloseDashboardLineEditor')?.addEventListener('click', closeDashboardLineEditor);
+      $('dashboardLineEditor')?.addEventListener('click', (e) => {
+        if (e.target.id === 'dashboardLineEditor') closeDashboardLineEditor();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dashboardEditorOpen) closeDashboardLineEditor();
+      });
+
       // ==================== EVENT BINDINGS ====================
       document.querySelectorAll('.mode-tab').forEach(btn => {
         btn.addEventListener('click', () => setMode(btn.dataset.mode));
@@ -4323,6 +4466,7 @@
         isEditingLineInfo = false;
         persistState();
         renderAll();
+        if (dashboardEditorOpen) closeDashboardLineEditor();
         showToast(`${line.name} information saved.`);
       });
 
