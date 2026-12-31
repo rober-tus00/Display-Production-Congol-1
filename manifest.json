@@ -1,6 +1,6 @@
 {
-  "name": "USG Production Control",
-  "short_name": "Produksi USG",
+  "name": "USG Production Control Center — Congol 1",
+  "short_name": "PCC Congol 1",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -19,5 +19,5 @@
     }
   ],
   "id": "./",
-  "description": "Dashboard dan input produksi garment USG Congol"
+  "description": "Dashboard dan input produksi garment PT Ungaran Sari Garments Congol 1"
 }

@@ -1,14 +1,15 @@
 # Changelog
 
-## Congol 1 — Repository update
+## Congol 1 — GitHub baseline
 
-- Menggunakan source aplikasi terbaru dari `fileiec1.zip`.
-- Menetapkan identitas tampilan aplikasi menjadi **CONGOL 1**.
-- Menyediakan nama file PWA standar: `manifest.json`, `sw.js`, `icon-192.png`, dan `icon-512.png`.
-- Menyertakan `database.sql` dan Edge Function `pcc-users` dari paket sumber awal karena tidak ada di ZIP aplikasi terbaru.
-- Menambahkan panduan deployment untuk repository GitHub yang sudah ada.
-- Tidak mengubah domain autentikasi internal atau kredensial Supabase.
+- Mengubah identitas tampilan dari CONGOL menjadi CONGOL 1 pada header/splash, judul halaman, dan keluaran laporan yang teridentifikasi.
+- Memperbarui nama, short name, dan deskripsi PWA.
+- Mengganti nama cache service worker agar browser tidak terus memakai cache versi sebelumnya.
+- Menggunakan `index.html`, ikon, manifest, dan service worker dari ZIP terbaru `fileiec1.zip`.
+- Memasukkan `database.sql` dan Edge Function `pcc-users` dari paket sumber awal karena tidak tersedia pada ZIP terbaru.
+- Menambahkan README dan panduan deployment GitHub/Supabase.
+- Tidak mengubah domain email internal, skema database, maupun kredensial Supabase.
 
-## Validasi
+## Catatan validasi
 
-Arsip dan struktur file diperiksa. Login, koneksi Supabase, RLS, input produksi, export, serta deployment live belum diuji.
+Paket telah disusun dan perubahan identitas statis diperiksa. Pengujian end-to-end, integrasi Supabase, RLS, login, input produksi, dan export di lingkungan target masih harus dilakukan.
