@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
-  <title>PT UNGARAN SARI GARMENTS CONGOL 1 — Production Control Center (Release v1.0)</title>
+  <title>PT UNGARAN SARI GARMENTS CONGOL — Production Control Center (Release v1.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -181,7 +181,7 @@
 </style>
 </head>
 <body class="antialiased selection:bg-sky-200 selection:text-sky-900 pb-10">
-  <div id="splash" role="img" aria-label="PT Ungaran Sari Garments Congol 1">
+  <div id="splash" role="img" aria-label="PT Ungaran Sari Garments Congol">
     <div class="sp-sheet sp-navy"></div>
     <div class="sp-sheet sp-gold"></div>
     <div class="sp-sheet sp-main">
@@ -190,7 +190,7 @@
         <div class="sp-logo"><img id="spLogo" alt="Busana Apparel Group"><span class="sp-shine"></span></div>
         <div class="sp-line"></div>
         <div class="sp-name">PT UNGARAN SARI GARMENTS</div>
-        <div class="sp-unit">CONGOL 1</div>
+        <div class="sp-unit">CONGOL</div>
         <div class="sp-sub">Production Monitoring Dashboard</div>
       </div>
     </div>
@@ -227,7 +227,7 @@
             <span class="hidden sm:block self-stretch w-px bg-slate-300"></span>
             <div class="text-center sm:text-left">
               <h1 class="font-black text-[#0c2d57]" style="font-size:clamp(17px,2.6vw,30px);letter-spacing:.03em">PT UNGARAN SARI GARMENTS</h1>
-              <div class="font-extrabold text-[#0c2d57]/80" style="font-size:clamp(13px,1.8vw,21px);letter-spacing:.3em">CONGOL 1</div>
+              <div class="font-extrabold text-[#0c2d57]/80" style="font-size:clamp(13px,1.8vw,21px);letter-spacing:.3em">CONGOL</div>
             </div>
           </div>
         </div>
@@ -1778,7 +1778,7 @@
           docPdf.setTextColor(255, 255, 255);
           docPdf.setFontSize(15);
           docPdf.setFont(undefined, 'bold');
-          docPdf.text('PT UNGARAN SARI GARMENTS CONGOL 1 — Busana Apparel Group', 14, 10);
+          docPdf.text('PT UNGARAN SARI GARMENTS CONGOL — Busana Apparel Group', 14, 10);
           docPdf.setFontSize(9.5);
           docPdf.setFont(undefined, 'normal');
           docPdf.text(`Sewing Production Report (${meta.periodLabel})  |  Exported On: ${meta.exportedOnText}`, 14, 16.5);
@@ -1861,7 +1861,7 @@
             docPdf.text('No line production data available for this period.', chartX + chartW / 2, chartY - chartH / 2, { align: 'center' });
           }
 
-          docPdf.save(`USG_Congol_1_Release_${exportPeriod}_${meta.fileRangeTag}.pdf`);
+          docPdf.save(`USG_Congol_Release_${exportPeriod}_${meta.fileRangeTag}.pdf`);
           showToast(`PDF (${meta.periodLabel}) downloaded.`);
         } catch (_) {
           showToast('Could not generate PDF report.');
@@ -1927,7 +1927,7 @@
             </style></head>
             <body>
               <table>
-                <tr><th colspan="11" style="font-size:16px;">PT UNGARAN SARI GARMENTS CONGOL 1 — ${periodLabel.toUpperCase()} REPORT</th></tr>
+                <tr><th colspan="11" style="font-size:16px;">PT UNGARAN SARI GARMENTS CONGOL — ${periodLabel.toUpperCase()} REPORT</th></tr>
                 <tr><td colspan="11" style="font-weight:bold; background:#f0f9ff; color:#0c2d57;">Data Period: ${meta.dataPeriodText}</td></tr>
                 <tr><td colspan="11">Exported On: ${meta.exportedOnText} | Plan: ${totalPlan} PCS | Actual: ${totalAct} PCS | Overall EFF: ${formatEff(avgEff)}</td></tr>
                 <tr><td colspan="11"></td></tr>
@@ -1956,7 +1956,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `USG_Congol_1_Release_${exportPeriod}_${meta.fileRangeTag}.xls`;
+          a.download = `USG_Congol_Release_${exportPeriod}_${meta.fileRangeTag}.xls`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -1980,7 +1980,7 @@
           const avgEff = totalAvail > 0 ? Math.min(150, Math.round((totalProd / totalAvail) * 10000) / 100) : 0;
 
           const csvRows = [
-            ['PT UNGARAN SARI GARMENTS CONGOL 1 - BUSANA APPAREL GROUP'],
+            ['PT UNGARAN SARI GARMENTS CONGOL - BUSANA APPAREL GROUP'],
             [`SEWING PRODUCTION REPORT (${periodLabel.toUpperCase()})`],
             [`Data Period: ${meta.dataPeriodText}`],
             [`Period: ${periodLabel}`, `Active Hour: HR ${activeHr}`, `Plan: ${totalPlan}`, `Actual: ${totalAct}`, `Overall EFF: ${formatEff(avgEff)}`],
@@ -2001,7 +2001,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `USG_Congol_1_Release_${exportPeriod}_${meta.fileRangeTag}.csv`;
+          a.download = `USG_Congol_Release_${exportPeriod}_${meta.fileRangeTag}.csv`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -3750,7 +3750,7 @@
           const avgEff = totalAvail > 0 ? Math.min(150, Math.round((totalProd / totalAvail) * 10000) / 100) : 0;
           const ach = totalPlan > 0 ? Math.round((totalAct / totalPlan) * 100) : 0;
 
-          $('perfModalSub').textContent = `Congol 1 Overview · ${periodLabel}`;
+          $('perfModalSub').textContent = `Congol Overview · ${periodLabel}`;
           $('perfModalTitle').textContent = 'All Lines Performance';
           $('perfChartCaption').textContent = `Actual vs ${periodLabel} Target (Date: ${formatDateReadable(activeDate)})`;
 

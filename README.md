@@ -4,30 +4,27 @@ Aplikasi web/PWA untuk monitoring dan input produksi garment PT Ungaran Sari Gar
 
 ## Isi repository
 
-- `index.html` — aplikasi utama dan fitur antarmuka.
+- `index.html` — aplikasi utama.
 - `manifest.json`, `sw.js` — metadata PWA dan service worker.
 - `icon-192.png`, `icon-512.png` — ikon aplikasi.
-- `database.sql` — skema database Supabase.
+- `database.sql` — skema database Supabase dari paket sumber awal.
 - `supabase/functions/pcc-users/index.ts` — Supabase Edge Function `pcc-users`.
-- `docs/DEPLOYMENT.md` — panduan deployment dan pemeriksaan sebelum online.
+- `docs/DEPLOYMENT.md` — panduan unggah dan pemeriksaan.
 - `CHANGELOG.md` — catatan perubahan.
 
-## Menjalankan secara lokal
+## Deployment GitHub Pages
 
-Buka `index.html` melalui browser modern. Karena aplikasi memuat beberapa library dari CDN, koneksi internet mungkin diperlukan. Mode lokal/demo dan mode cloud mengikuti konfigurasi di dalam `index.html`.
+Repository ini menggunakan file statis. Pada GitHub buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu simpan.
 
-## Deployment
+## Penting sebelum penggunaan produksi
 
-Baca [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) sebelum menghubungkan aplikasi ke database atau mempublikasikannya.
-
-## Identitas versi ini
-
-Nama tampilan aplikasi menggunakan **CONGOL 1**. Identitas teknis autentikasi yang sudah ada (termasuk domain email internal `@usgcongol.example.com`) sengaja tidak diubah agar tidak memutus akun dan integrasi yang sudah dikonfigurasi. Ubah hanya melalui rencana migrasi terpisah jika memang diperlukan.
-
-## Catatan keamanan
-
-Jangan pernah memasukkan Supabase `service_role` key ke file frontend atau repository. Publishable/anon key memang dapat berada di frontend, tetapi seluruh tabel dan fungsi tetap harus dilindungi oleh RLS serta validasi server-side. Periksa kebijakan pada `database.sql` sebelum menggunakan data produksi.
+- Gunakan project Supabase staging untuk pengujian awal.
+- Tinjau URL dan publishable/anon key Supabase di `index.html`.
+- Jangan pernah menaruh `service_role` key atau secret di frontend atau repository.
+- Tinjau RLS, role, CORS, dan validasi server-side sebelum menghubungkan data produksi.
+- Jangan menjalankan `database.sql` pada database aktif sebelum backup dan review.
+- Identitas tampilan diubah menjadi **CONGOL 1**. Domain autentikasi internal lama sengaja tidak diubah agar tidak memutus akun yang sudah ada.
 
 ## Status
 
-Paket ini disiapkan sebagai baseline GitHub untuk identitas Congol 1. Belum diklaim telah diuji terhadap project Supabase atau lingkungan produksi perusahaan.
+Paket ini merupakan pembaruan file untuk repository GitHub yang sudah ada. Pengujian end-to-end dengan Supabase dan akun produksi belum dilakukan.
