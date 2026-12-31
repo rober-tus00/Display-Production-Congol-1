@@ -28,7 +28,3 @@ Repository ini menggunakan file statis. Pada GitHub buka **Settings → Pages**,
 ## Status
 
 Paket ini merupakan pembaruan file untuk repository GitHub yang sudah ada. Pengujian end-to-end dengan Supabase dan akun produksi belum dilakukan.
-
-
-### Dashboard interaction update
-Dual-style A/B line summaries can be swiped horizontally. Authorized users can open Line Information editing from the Main Dashboard using the Edit action on a line card. Existing role permissions remain in force.

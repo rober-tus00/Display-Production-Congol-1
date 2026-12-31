@@ -12,11 +12,3 @@
 ## Validasi
 
 Arsip dan struktur file diperiksa. Login, koneksi Supabase, RLS, input produksi, export, serta deployment live belum diuji.
-
-## Dashboard update — Shift A/B and inline Line Information
-
-- Dual-style line cards now show Shift A and Shift B in a horizontally swipeable section.
-- Added an Edit action on eligible Line Performance cards.
-- Line Information opens in an overlay from Main Dashboard; it reuses the existing form and permission checks.
-- Saving returns the user to Main Dashboard without switching to the Input tab.
-- Existing production calculations, storage, and Supabase configuration are retained.
